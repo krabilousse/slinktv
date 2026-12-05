@@ -119,6 +119,13 @@ public class PlayerActivity extends ComponentActivity {
             if (resumed) handler.postDelayed(this, 60_000);
         }
     };
+    private long startedAt;
+    private final Runnable uptimeTick = new Runnable() {
+        @Override public void run() {
+            refreshMetadata();
+            if (resumed) handler.postDelayed(this, 60_000 - Math.max(0, System.currentTimeMillis() - startedAt) % 60_000);
+        }
+    };
     private final BroadcastReceiver screenState = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
@@ -140,7 +147,7 @@ public class PlayerActivity extends ComponentActivity {
             return;
         }
         vod = "vod".equals(stream.optString("kind")) || getIntent().getBooleanExtra("recorded_sample", false);
-        if (!vod) viewers = getIntent().getLongExtra("viewer_count", -1);
+        if (!vod) { viewers = getIntent().getLongExtra("viewer_count", -1); startedAt = getIntent().getLongExtra("started_at", 0); }
         videoProgress = new VideoProgress(this);
         resumePosition = savedState != null ? savedState.getLong("video_position") : videoProgress.position(extra("account_id"), extra("vod_id"));
         if (savedState != null) vodPlayWhenReady = savedState.getBoolean("video_playing", true);
@@ -428,7 +435,14 @@ public class PlayerActivity extends ComponentActivity {
         String game = extra("game_name");
         metadata.setText((game.isEmpty() ? "" : game + "  ·  ")
                 + (viewers < 0 ? "" : java.text.NumberFormat.getIntegerInstance().format(viewers) + " viewers  ·  ")
+                + (startedAt <= 0 ? "" : "live for " + uptime(System.currentTimeMillis() - startedAt) + "  ·  ")
                 + PlaybackQuality.label(variants, quality));
+    }
+
+    /** Time since the stream started, such as "45m" or "2h 05m". */
+    static String uptime(long elapsedMs) {
+        long minutes = Math.max(0, elapsedMs) / 60_000;
+        return minutes < 60 ? minutes + "m" : String.format(Locale.ROOT, "%dh %02dm", minutes / 60, minutes % 60);
     }
 
     private void prepare() {
@@ -562,6 +576,7 @@ public class PlayerActivity extends ComponentActivity {
         if (controls != null) scheduleHide();
         if (vod) handler.post(progressTick);
         else if (controls != null && !extra("broadcaster_id").isEmpty()) handler.post(viewerRefresh);
+        if (!vod && controls != null && startedAt > 0) handler.post(uptimeTick);
     }
 
     @Override protected void onPause() {
@@ -570,7 +585,7 @@ public class PlayerActivity extends ComponentActivity {
         saveVideoProgress(); handler.removeCallbacks(progressTick);
         if (chat != null) chat.setActive(false);
         if (watchTracker != null) watchTracker.stop();
-        handler.removeCallbacks(checkpoint); handler.removeCallbacks(viewerRefresh);
+        handler.removeCallbacks(checkpoint); handler.removeCallbacks(viewerRefresh); handler.removeCallbacks(uptimeTick);
         handler.removeCallbacks(hideControls);
         super.onPause();
     }

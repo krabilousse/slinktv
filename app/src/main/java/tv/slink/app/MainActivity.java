@@ -369,7 +369,7 @@ public class MainActivity extends ComponentActivity {
             if (stream.getJSONArray("variants").length() == 0) throw new IllegalStateException();
             startActivity(new Intent(this, PlayerActivity.class).putExtra("stream", data)
                     .putExtra("account_id", owner).putExtra("broadcaster_id", item.id()).putExtra("display_name", item.name())
-                    .putExtra("stream_title", item.title()).putExtra("game_name", item.game()).putExtra("viewer_count", (long) item.viewers())
+                    .putExtra("stream_title", item.title()).putExtra("game_name", item.game()).putExtra("viewer_count", (long) item.viewers()).putExtra("started_at", item.startedAt())
                     .putExtra("avatar_url", item.avatar()));
             if (!stream.optString("proxy").isEmpty()) Toast.makeText(this, "Ad-free proxy: " + stream.getString("proxy"), Toast.LENGTH_SHORT).show();
             else if (stream.optBoolean("proxy_failed")) Toast.makeText(this, "Ad-free proxies unavailable. Playing directly; ads may appear.", Toast.LENGTH_LONG).show();

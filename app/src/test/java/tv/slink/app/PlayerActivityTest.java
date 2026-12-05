@@ -152,6 +152,26 @@ public class PlayerActivityTest {
             var field = PlayerActivity.class.getDeclaredField("metadata"); field.setAccessible(true);
             String shown = ((android.widget.TextView) field.get(controller.get())).getText().toString();
             assertTrue(shown, shown.startsWith("Zelda  ·  1,234 viewers  ·  "));
+            assertFalse(shown, shown.contains("live for"));
         }
+    }
+
+    @Test public void livePlayerShowsTheUptimeBetweenViewersAndQuality() throws Exception {
+        long started = System.currentTimeMillis() - (2 * 60 + 5) * 60_000L - 30_000;
+        try (ActivityController<PlayerActivity> controller = Robolectric.buildActivity(PlayerActivity.class,
+                streamIntent().putExtra("game_name", "Zelda").putExtra("viewer_count", 1234L).putExtra("started_at", started))) {
+            controller.create();
+            var field = PlayerActivity.class.getDeclaredField("metadata"); field.setAccessible(true);
+            String shown = ((android.widget.TextView) field.get(controller.get())).getText().toString();
+            assertTrue(shown, shown.matches("Zelda  ·  1,234 viewers  ·  live for (\\d+h \\d{2}m|\\d+m)  ·  .+"));
+        }
+    }
+
+    @Test public void uptimeShowsMinutesThenHours() {
+        assertEquals("0m", PlayerActivity.uptime(-5_000));
+        assertEquals("45m", PlayerActivity.uptime(45 * 60_000L + 59_000));
+        assertEquals("1h 00m", PlayerActivity.uptime(60 * 60_000L));
+        assertEquals("2h 05m", PlayerActivity.uptime((2 * 60 + 5) * 60_000L + 30_000));
+        assertEquals("26h 30m", PlayerActivity.uptime((26 * 60 + 30) * 60_000L));
     }
 }

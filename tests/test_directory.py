@@ -37,15 +37,19 @@ def node(name, viewers):
 
 def test_popular_language_cursor_and_viewer_order(monkeypatch):
     session = Session({"data": {"streams": {"edges": [
-        {"cursor": "one", "node": node("small", 2)}, {"cursor": "two", "node": node("large", 40)}],
+        {"cursor": "one", "node": node("small", 2)},
+        {"cursor": "two", "node": {**node("large", 40), "createdAt": "2026-12-05T18:04:11Z"}}],
         "pageInfo": {"hasNextPage": True}}}})
     monkeypatch.setattr(directory, "Streamlink", lambda **kwargs: session)
     page = json.loads(directory.fetch("fr", "previous"))
     assert [item["login"] for item in page["items"]] == ["large", "small"]
+    assert page["items"][0]["started_at"] == "2026-12-05T18:04:11Z"
+    assert page["items"][1]["started_at"] == ""
     assert page["cursor"] == "two"
     request = session.http.calls[0][1]
     assert request["json"]["variables"] == {"languages": ["FR"], "after": "previous"}
     assert "first:30" in request["json"]["query"]
+    assert "createdAt" in request["json"]["query"]
     assert "Authorization" not in request["headers"]
     assert session.http.closed
 
