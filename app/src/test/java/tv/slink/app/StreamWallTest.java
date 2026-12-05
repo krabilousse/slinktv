@@ -292,4 +292,15 @@ public class StreamWallTest {
         assertTrue(http.requests.get(0).url().endsWith("/streams?user_id=42"));
         assertEquals(-1, api.viewers(session, "42"));
     }
+
+    @Test public void cardsKeepTheStreamStartTimeWhenTwitchSendsOne() throws Exception {
+        var helix = StreamChannel.fromHelix(new JSONArray("[{\"user_id\":\"1\",\"user_login\":\"a\",\"started_at\":\"2026-12-05T18:04:11Z\"},"
+                + "{\"user_id\":\"2\",\"user_login\":\"b\"}]"), java.util.Map.of());
+        assertEquals(java.time.Instant.parse("2026-12-05T18:04:11Z").toEpochMilli(), helix.get(0).startedAt());
+        assertEquals(0, helix.get(1).startedAt());
+        var guest = StreamChannel.fromGuest(new JSONArray("[{\"id\":\"3\",\"login\":\"c\",\"name\":\"C\",\"started_at\":\"2026-12-05T17:00:00Z\"},"
+                + "{\"id\":\"4\",\"login\":\"d\",\"name\":\"D\",\"started_at\":\"not a time\"}]"));
+        assertEquals(java.time.Instant.parse("2026-12-05T17:00:00Z").toEpochMilli(), guest.get(0).startedAt());
+        assertEquals(0, guest.get(1).startedAt());
+    }
 }

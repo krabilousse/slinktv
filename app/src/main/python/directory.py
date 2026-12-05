@@ -10,7 +10,7 @@ from streamlink.plugins.twitch import TwitchAPI
 
 TOP_QUERY = """query SlinkDirectory($languages:[Language!],$after:Cursor) {
   streams(first:30,after:$after,options:{sort:VIEWER_COUNT,broadcasterLanguages:$languages}) {
-    edges { cursor node { id viewersCount previewImageURL
+    edges { cursor node { id viewersCount createdAt previewImageURL
       game { name } broadcaster { id login displayName profileImageURL(width:150)
         broadcastSettings { title } } } }
     pageInfo { hasNextPage }
@@ -19,7 +19,7 @@ TOP_QUERY = """query SlinkDirectory($languages:[Language!],$after:Cursor) {
 SEARCH_QUERY = """query SlinkChannel($login:String!) {
   user(login:$login) { id login displayName profileImageURL(width:150)
     broadcastSettings { title }
-    stream { id viewersCount previewImageURL game { name } }
+    stream { id viewersCount createdAt previewImageURL game { name } }
   }
 }"""
 
@@ -30,6 +30,7 @@ def card(user, stream, language):
             "game": (stream.get("game") or {}).get("name", ""),
             "thumbnail": stream.get("previewImageURL", "").replace("{width}", "640").replace("{height}", "360"),
             "avatar": user.get("profileImageURL", ""), "viewers": stream.get("viewersCount", 0),
+            "started_at": stream.get("createdAt") or "",
             "language": language}
 
 
