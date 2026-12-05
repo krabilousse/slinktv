@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.0] - 2026-12-05
+
+- The live player shows how long the stream has been live, between the viewer count and the quality, for example "live for 2h 05m". It updates every minute.
+- The time comes from the stream list, so it also works as a guest. Streams opened by typing a channel name do not show it.
+
 ## [0.11.0] - 2026-11-14
 
 - The live player shows the number of viewers next to the game and quality.
