@@ -33,7 +33,7 @@ With ADB: `adb install -r SlinkTV.apk`
 
 ## Development
 
-Building needs JDK 17, Android SDK 36 and Python 3.11. On Windows:
+Building needs JDK 17, Android SDK 37 and Python 3.11. On Windows:
 
 ```powershell
 python scripts/bootstrap.py
