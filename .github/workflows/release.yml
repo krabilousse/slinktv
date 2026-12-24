@@ -41,7 +41,7 @@ jobs:
           test -n "$SIGNING_KEY"
           printf '%s' "$SIGNING_KEY" | base64 --decode > "$SLINK_KEYSTORE"
           chmod 600 "$SLINK_KEYSTORE"
-          sdkmanager 'platforms;android-37' 'build-tools;35.0.0'
+          sdkmanager 'platforms;android-37.0' 'build-tools;35.0.0'
       - name: Verify and build
         run: |
           set -eu

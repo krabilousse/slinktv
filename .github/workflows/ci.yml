@@ -26,7 +26,7 @@ jobs:
         with:
           cmdline-tools-version: '12266719'
           log-accepted-android-sdk-licenses: 'false'
-      - run: sdkmanager 'platforms;android-37' 'build-tools;35.0.0'
+      - run: sdkmanager 'platforms;android-37.0' 'build-tools;35.0.0'
       - name: Run unit tests, build and lint the debug APK
         env:
           SLINK_BUILD_PYTHON: python
