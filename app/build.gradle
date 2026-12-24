@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace 'tv.slink.app'
-    compileSdk 36
+    compileSdk 37
     defaultConfig {
         applicationId 'tv.slink.app'
         minSdk 34
